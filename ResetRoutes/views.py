@@ -57,9 +57,11 @@ class RequestResetPasswordView(APIView):
         if user:
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             token = PasswordResetTokenGenerator().make_token(user)
+            reset_link = f"{request.scheme}://{request.get_host()}/{uid}/{token}/"
 
-            reset_link = f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}/"
-            print(reset_link)
+            # Use this with the site's URL in the .env file
+            # reset_link = f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}/"
+
             send_mail(
                 subject="Password Reset",
                 message=f"Click here to reset your Password: {reset_link}",
@@ -85,6 +87,48 @@ class PasswordResetView(APIView):
 
         new_password = request.data.get("password")
         user.set_password(new_password)
-        print(user.check_password(new_password))
 
         return Response({"message": "Password changed successfully"})
+
+
+class RequestEmailChange(APIView):
+    def post(self, request):
+        new_email = request.data.get("email")
+
+        if User.objects.filter(email=new_email).exists():
+            return Response({"message": "Email already exists. Choose another one."})
+
+        user = request.user
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = PasswordResetTokenGenerator().make_token(user)
+
+        verify_link = (
+            f"{request.scheme}://{request.get_host()}/verify-email/{uid}/{token}/?email={new_email}"
+            # Use this with the site's URL in the .env file
+            # reset_link = f"{settings.FRONTEND_URL}/{uid}/{token}/"
+        )
+        send_mail(
+            subject="Email Verification",
+            message=f"Click here to reset your Password: {verify_link}",
+            from_email=settings.EMAIL_HOST_USER,
+            recipient_list=[new_email],
+        )
+        return Response({"message": f"Verification link sent to {new_email}"})
+
+
+class VerifyEmailChange(APIView):
+    def get(self, request, uidb64, token):
+        new_email = request.query_params.get("email")
+        if not new_email:
+            return Response({"error": "Email is required"}, status=400)
+        try:
+            uid = force_str(urlsafe_base64_decode(uidb64))
+            user = User.objects.get(pk=uid)
+        except:  # noqa: E722
+            return Response({"message", "Invalid User"})
+        if not PasswordResetTokenGenerator().check_token(user, token):
+            return Response({"messaage": "Invalid or expired token"}, status=400)
+
+        user.email = new_email
+        user.save()
+        return Response({"message": "Your email has been updated successfully"})
