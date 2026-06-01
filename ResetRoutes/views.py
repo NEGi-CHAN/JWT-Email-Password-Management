@@ -46,7 +46,7 @@ class ChangePasswordView(APIView):
         user.set_password(new_password)
         user.save()
 
-        return Response({"message", "Password changed successfully"})
+        return Response({"message": "Password changed successfully"})
 
 
 # Users who forgot their passwords
@@ -83,7 +83,7 @@ class PasswordResetView(APIView):
             return Response({"message", "Invalid link"}, status=400)
 
         if not PasswordResetTokenGenerator().check_token(user, token):
-            return Response({"message", "Invalid or expired token"}, status=400)
+            return Response({"message": "Invalid or expired token"}, status=400)
 
         new_password = request.data.get("password")
         user.set_password(new_password)
@@ -125,7 +125,7 @@ class VerifyEmailChange(APIView):
             uid = force_str(urlsafe_base64_decode(uidb64))
             user = User.objects.get(pk=uid)
         except:  # noqa: E722
-            return Response({"message", "Invalid User"})
+            return Response({"message": "Invalid User"})
         if not PasswordResetTokenGenerator().check_token(user, token):
             return Response({"messaage": "Invalid or expired token"}, status=400)
 
