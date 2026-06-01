@@ -100,6 +100,17 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
 }
+# Email to send Reset Password Credentials
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND")
+
+EMAIL_HOST = os.environ.get("EMAIL_HOST")
+EMAIL_PORT = os.environ.get("EMAIL_PORT")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS")
+
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
+
+FRONTEND_URL = os.getenv("FRONTEND_URL")
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
